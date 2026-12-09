@@ -1,0 +1,27 @@
+# Maintainer: hesam-oxe <hesamoxe@users.noreply.github.com>
+# Contributor: Parch Linux Community
+
+pkgname=parch-ucsi-fix
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Workaround for ucsi_acpi kernel panics on HP Victus laptops (firmware UCSI bug): prevents the UCSI ACPI monitor from loading'
+arch=('any')
+url='https://parchlinux.com'
+license=('GPL-3.0-or-later')
+depends=('kmod')
+optdepends=('mkinitcpio: rebuild initramfs if the module was bundled there')
+install=$pkgname.install
+source=("parch-ucsi-fix.conf"
+        "README.md")
+sha256sums=('8afddc985db3c18d3bc80c4777c3190f614bccde695b1f82602971372932caac'
+            '766a9ad4623ce3d162c079a26756c2cd2cd8d599103e2217dfab34bf61b65019')
+
+package() {
+    # /usr/lib/modprobe.d is the vendor drop-in location: it survives
+    # but does not override /etc/modprobe.d rules the admin may set.
+    install -Dm644 parch-ucsi-fix.conf \
+        "${pkgdir}/usr/lib/modprobe.d/parch-ucsi-fix.conf"
+
+    install -Dm644 README.md \
+        "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}

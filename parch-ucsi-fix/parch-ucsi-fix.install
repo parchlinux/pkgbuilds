@@ -1,0 +1,43 @@
+## arg 1:  new package version
+post_install() {
+    local board product
+    read -r product < /sys/class/dmi/id/product_name 2>/dev/null
+    read -r board   < /sys/class/dmi/id/board_name 2>/dev/null
+
+    cat <<EOF
+parch-ucsi-fix is active: the ucsi_acpi module is blocklisted via
+/usr/lib/modprobe.d/parch-ucsi-fix.conf.
+
+Note: no initramfs rebuild is required, because ucsi_acpi is
+autoloaded by udev after the root filesystem is mounted.
+
+Note: if this kernel used to bundle typec/ucsi modules in the
+early initramfs through the 'modconf' hook, run:
+    mkinitcpio -P
+EOF
+
+    case "${product} ${board}" in
+        *Victus*|*8DCD*)
+            cat <<EOF
+
+Detected matching hardware (${product:-unknown}); this workaround
+targets your model. A reboot applies it.
+EOF
+            ;;
+        *)
+            cat <<EOF
+
+ATTENTION: this machine does not look like the targeted hardware
+(detected: ${product:-unknown} / ${board:-unknown}).
+If you installed this package by accident, remove it with:
+    pacman -R parch-ucsi-fix
+EOF
+            ;;
+    esac
+}
+
+## arg 1:  new package version
+## arg 2:  old package version
+post_upgrade() {
+    post_install "$1"
+}
